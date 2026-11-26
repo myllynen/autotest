@@ -1,0 +1,36 @@
+---
+- name: Webhook event examples
+  hosts: all
+  gather_facts: false
+  match_multiple_rules: true
+
+  sources:
+    - name: Monitor webhooks
+      ansible.eda.webhook:
+        host: 0.0.0.0
+        port: 5000
+
+  rules:
+    - name: Pretty print event
+      action:
+        pretty_event:
+          pretty: true
+
+    - name: Display received message and full event
+      condition: event.payload.message is defined
+      action:
+        debug:
+          msg: |
+            Message received: {{ event.payload.message }}
+            Full event: {{ event }}
+
+    - name: Execute AAP job template upon request
+      condition: event.payload.execute is defined and event.payload.execute == true
+      enabled: true
+      action:
+        run_job_template:
+          name: Test Org - Random Failure
+          organization: Test Org
+          job_args:
+            extra_vars:
+              message: "{{ event.payload.message | default('Triggered by EDA') }}"
