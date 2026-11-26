@@ -13,7 +13,7 @@
   rules:
     - name: Pretty print event
       action:
-        pretty_event:
+        print_event:
           pretty: true
 
     - name: Display received message and full event
